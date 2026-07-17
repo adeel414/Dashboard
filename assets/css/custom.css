@@ -56,6 +56,7 @@ body{
   background:var(--bg);
   -webkit-font-smoothing:antialiased;
   letter-spacing:-.005em;
+  overflow-x:hidden;
 }
 body.sidebar-locked{overflow:hidden}
 h1,h2,h3,h4,h5,h6,.section-title,.brand-text{font-family:'Plus Jakarta Sans','Inter',sans-serif}
@@ -203,14 +204,151 @@ a{transition:color .15s ease}
 .order-name{font-size:.85rem;font-weight:600;color:var(--ink);margin:0;line-height:1.1}
 .order-price{font-size:.75rem;color:var(--muted);font-weight:600}
 
-/* ── Promo ──────────────────────────────────────────────────────────────── */
-.promo{background:linear-gradient(140deg,#4f46e5,#7c3aed 60%,#0ea5e9);border-radius:var(--radius);padding:1.6rem;position:relative;overflow:hidden;min-height:100%;color:#fff;box-shadow:var(--shadow-md)}
-.promo::after{content:"";position:absolute;right:-40px;bottom:-50px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.14)}
-.promo h3{font-size:1.4rem;font-weight:800;color:#fff;line-height:1.15;max-width:230px;position:relative}
-.promo p{color:rgba(255,255,255,.85);font-size:.85rem;margin:.65rem 0 1.1rem;max-width:250px;position:relative}
-.promo .btn-upgrade{background:#fff;color:var(--brand);border:0;padding:.6rem 1.15rem;border-radius:11px;font-weight:700;font-size:.85rem;position:relative;transition:.15s}
-.promo .btn-upgrade:hover{transform:translateY(-1px);box-shadow:0 10px 20px rgba(0,0,0,.2)}
-.promo .rocket{position:absolute;right:18px;top:16px;font-size:2.6rem;filter:drop-shadow(0 8px 14px rgba(0,0,0,.25))}
+/* ── Minimal KPI Card ── */
+.card-minimal {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 1.25rem;
+  transition: border-color .2s, box-shadow .2s;
+  box-shadow: var(--shadow-xs);
+}
+.card-minimal:hover {
+  border-color: var(--faint);
+  box-shadow: var(--shadow-sm);
+}
+.kpi-lbl {
+  font-size: .78rem;
+  color: var(--muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+.kpi-val {
+  font-size: 1.62rem;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  color: var(--ink);
+  line-height: 1.15;
+}
+.kpi-icon-minimal {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--line-2);
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+
+/* ── Minimal Promo / Upgrade Banner (Horizontal) ── */
+.promo-horizontal {
+  background: #0f172a; /* Slate 900 */
+  border: 1px solid #1e293b;
+  border-radius: var(--radius);
+  padding: 1.25rem 1.75rem;
+  color: #f8fafc;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  overflow: hidden;
+}
+[data-theme="dark"] .promo-horizontal {
+  background: #090d16;
+  border-color: #1e293b;
+}
+.promo-horizontal::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 250px;
+  background: radial-gradient(circle at right, rgba(79,70,229,0.12) 0%, rgba(0,0,0,0) 70%);
+  pointer-events: none;
+}
+.promo-left {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  flex: 1;
+}
+.promo-badge-minimal {
+  font-size: .65rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  background: rgba(79, 70, 229, 0.2);
+  color: #a5b4fc;
+  padding: 4px 10px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+.promo-text-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.promo-title-minimal {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 0;
+  color: #fff;
+}
+.promo-desc-minimal {
+  font-size: .8rem;
+  color: #94a3b8;
+  margin: 0;
+  line-height: 1.4;
+}
+.promo-right {
+  flex: 0 0 auto;
+}
+.promo-btn-horizontal {
+  background: #4f46e5;
+  color: #fff;
+  border: 0;
+  padding: 0.6rem 1.35rem;
+  font-size: .85rem;
+  font-weight: 600;
+  border-radius: 9px;
+  transition: all 0.15s;
+  box-shadow: 0 4px 12px rgba(79,70,229,0.25);
+  white-space: nowrap;
+}
+.promo-btn-horizontal:hover {
+  background: #4338ca;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(79,70,229,0.35);
+}
+.promo-btn-horizontal:active {
+  transform: translateY(0);
+}
+
+/* Mobile responsive styles for horizontal banner */
+@media(max-width: 767.98px) {
+  .promo-horizontal {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.25rem;
+  }
+  .promo-left {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+  .promo-right {
+    width: 100%;
+  }
+  .promo-btn-horizontal {
+    width: 100%;
+    text-align: center;
+  }
+}
 
 /* ── Tables ─────────────────────────────────────────────────────────────── */
 .table{margin:0}
@@ -310,4 +448,105 @@ a{transition:color .15s ease}
 [data-theme="dark"] .leaflet-container{background:#0b1324}
 [data-theme="dark"] .form-control,[data-theme="dark"] .form-select{background:#0b1324;color:var(--ink);border-color:var(--line)}
 [data-theme="dark"] .card-soft:hover{box-shadow:0 10px 30px rgba(0,0,0,.4)}
+
+
+/* ── Mobile responsiveness overrides ── */
+@media(max-width: 575.98px) {
+  /* Prevent horizontal body overflow */
+  body {
+    overflow-x: hidden;
+  }
+  
+  /* Compact header layout */
+  .header-inner {
+    padding: 0.5rem 0.75rem !important;
+    gap: 0.4rem !important;
+  }
+  
+  #langToggle {
+    display: none !important;
+  }
+  
+  .search-pill {
+    margin-left: 0.25rem !important;
+    padding: 0.45rem 0.6rem !important;
+    max-width: 140px !important;
+  }
+  
+  .search-pill input {
+    font-size: 0.8rem !important;
+  }
+  
+  .profile-btn {
+    padding: 0.15rem !important;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  
+  .profile-btn:hover {
+    background: transparent !important;
+  }
+  
+  .avatar {
+    box-shadow: none !important;
+  }
+
+  /* Compact content margins */
+  .app-content {
+    padding-left: 0.75rem !important;
+    padding-right: 0.75rem !important;
+  }
+  
+  .clients-chart-wrap {
+    height: 150px !important;
+  }
+}
+
+/* Promo heights based on viewports - cleaned up */
+
+/* ── Height responsiveness for sidebar upgrade card ── */
+@media (max-height: 640px) {
+  .upgrade-mini {
+    display: none !important;
+  }
+}
+
+/* Calendar cell responsiveness */
+.event-indicator {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+}
+.event-dot {
+  display: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--brand);
+  margin-top: 5px;
+  box-shadow: 0 0 0 2px var(--brand-soft);
+}
+
+@media(max-width: 575.98px) {
+  /* Prevent calendar text overflow */
+  .event-chip {
+    display: none !important;
+  }
+  .event-dot {
+    display: inline-block !important;
+  }
+  
+  /* Scale down KPI value text on mobile to avoid text wrapping */
+  .mini-kpi .v {
+    font-size: 1.2rem !important;
+  }
+  
+  /* Stack pagination and showing labels if they squeeze on extra small screens */
+  .card-soft .d-flex.justify-content-between.align-items-center {
+    flex-wrap: wrap !important;
+    gap: 0.5rem !important;
+  }
+}
 

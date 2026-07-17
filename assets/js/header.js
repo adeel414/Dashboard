@@ -14,7 +14,7 @@ export function renderHeader(notifications = [], ctx = {}) {
 
       <label class="search-pill ms-md-3" role="search">
         <i data-lucide="search" style="width:16px;height:16px"></i>
-        <input id="globalSearch" type="search" placeholder="Search anything..." aria-label="Search" />
+        <input id="globalSearch" type="search" placeholder="Search..." aria-label="Search" />
         <kbd class="d-none d-lg-inline">⌘K</kbd>
       </label>
 

@@ -443,7 +443,7 @@ function renderCalendar(){
         const valid = n>0 && n<=31;
         const has = valid && [3,8,15,17,22,28].includes(n);
         return `<div class="p-2 rounded-3 text-center" style="background:${has?'var(--brand-soft)':'var(--line-2)'};min-height:64px;color:${valid?'var(--ink)':'var(--faint)'}">
-          <div class="small fw-semibold">${valid?n:''}</div>${has?'<div class="chip chip-flat mt-1" style="font-size:10px">Event</div>':''}</div>`;
+          <div class="small fw-semibold">${valid?n:''}</div>${has?'<div class="event-indicator"><span class="event-chip chip chip-flat">Event</span><span class="event-dot"></span></div>':''}</div>`;
       }).join('')}
     </div></div>`;
 }

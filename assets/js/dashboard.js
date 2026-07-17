@@ -1,30 +1,35 @@
 // dashboard.js — composes all dashboard widgets (analog to chained @includes).
 import { renderMap } from './map/world-map.js';
 
-export function renderDashboard(d){
+export function renderDashboard(d) {
   return `
     <!-- Top KPI row -->
-    <div class="row g-3 mb-1">
-      ${d.kpi_cards.map((k,i) => `<div class="col-6 col-xl-3">${renderKpi(k,i)}</div>`).join('')}
+    <div class="row g-3 mb-3">
+      ${d.kpi_cards.map((k, i) => `<div class="col-6 col-lg-3">${renderKpi(k, i)}</div>`).join('')}
     </div>
 
+    <!-- Upgrade Banner (Full-Width at the top, below KPIs) -->
+    <div class="row g-3 mb-3">
+      <div class="col-12">
+        ${renderPromo()}
+      </div>
+    </div>
+
+    <!-- Main Content Layout (Dual Column Stack to prevent empty spaces) -->
     <div class="row g-3">
-      <div class="col-12 col-lg-4">${renderGreeting(d)}</div>
-      <div class="col-12 col-lg-4 d-flex flex-column gap-3">
-        ${renderStatCard('Monthly Earnings','Total profit gained', d.monthly_earnings, 'mEarnChart','line')}
-        ${renderStatCard('Visitor Value','Avg. income per site visit', d.visitor_value, 'vValChart','bar')}
+      <!-- Left Column (Wide Widgets) -->
+      <div class="col-12 col-lg-8 d-flex flex-column gap-3">
+        ${renderRevenue(d.revenue)}
+        ${renderProducts(d.products)}
+        ${renderClients(d.clients_map)}
       </div>
 
-             
-      <div class="col-12 col-lg-4">${renderPromo()}</div>
-
-      <div class="col-12">${renderRevenue(d.revenue)}</div>
-
-      <div class="col-12 col-xl-8">${renderProducts(d.products)}</div>
-      <div class="col-12 col-xl-4">${renderMarketShare(d.market_share)}</div>
-
-      <div class="col-12 col-xl-7">${renderClients(d.clients_map)}</div>
-      <div class="col-12 col-xl-5 d-flex flex-column gap-3">
+      <!-- Right Column (Narrow Widgets) -->
+      <div class="col-12 col-lg-4 d-flex flex-column gap-3">
+        ${renderGreeting(d)}
+        ${renderStatCard('Monthly Earnings', 'Total profit gained', d.monthly_earnings, 'mEarnChart', 'line')}
+        ${renderStatCard('Visitor Value', 'Avg. income per site visit', d.visitor_value, 'vValChart', 'bar')}
+        ${renderMarketShare(d.market_share)}
         ${renderStorage(d.storage)}
         ${renderActivities(d.activities)}
       </div>
@@ -32,47 +37,46 @@ export function renderDashboard(d){
   `;
 }
 
-function sectionHead(title, sub){
+function sectionHead(title, sub) {
   return `<div class="section-head">
-    <div><h3 class="section-title">${title}</h3>${sub?`<p class="section-sub">${sub}</p>`:''}</div>
+    <div><h3 class="section-title">${title}</h3>${sub ? `<p class="section-sub">${sub}</p>` : ''}</div>
     <button class="kebab" aria-label="More"><i data-lucide="more-horizontal"></i></button>
   </div>`;
 }
 
-function chip(delta, trend){
-  const cls = trend==='up' ? 'chip-up' : trend==='down' ? 'chip-down' : 'chip-flat';
-  const ic = trend==='up' ? '▲' : trend==='down' ? '▼' : '•';
+function chip(delta, trend) {
+  const cls = trend === 'up' ? 'chip-up' : trend === 'down' ? 'chip-down' : 'chip-flat';
+  const ic = trend === 'up' ? '▲' : trend === 'down' ? '▼' : '•';
   return `<span class="chip ${cls}">${ic} ${delta}</span>`;
 }
 
-function renderKpi(k, i){
+function renderKpi(k, i) {
   return `
-    <div class="card-soft card-pad kpi">
-      <div class="kpi-top">
-        <div class="kpi-ic" style="background:linear-gradient(135deg,${k.color},${shade(k.color)})"><i data-lucide="${k.icon}"></i></div>
+    <div class="card-minimal kpi">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="kpi-lbl">${k.label}</span>
+        <span class="kpi-icon-minimal text-muted"><i data-lucide="${k.icon}" style="width:16px;height:16px"></i></span>
+      </div>
+      <div class="d-flex align-items-baseline gap-2">
+        <span class="kpi-val">${k.value}</span>
         ${chip(k.delta, k.trend)}
       </div>
-      <div>
-        <div class="kpi-value">${k.value}</div>
-        <div class="kpi-label">${k.label}</div>
-      </div>
-      <div class="kpi-spark"><canvas id="kpi-${i}" data-spark='${JSON.stringify(k.spark)}' data-color="${k.color}"></canvas></div>
     </div>`;
 }
-function shade(hex){
+function shade(hex) {
   // darken a hex color slightly for gradient
-  const n = parseInt(hex.slice(1),16);
-  const r=Math.max(0,(n>>16)-30), g=Math.max(0,((n>>8)&255)-30), b=Math.max(0,(n&255)-30);
-  return `#${((r<<16)|(g<<8)|b).toString(16).padStart(6,'0')}`;
+  const n = parseInt(hex.slice(1), 16);
+  const r = Math.max(0, (n >> 16) - 30), g = Math.max(0, ((n >> 8) & 255) - 30), b = Math.max(0, (n & 255) - 30);
+  return `#${((r << 16) | (g << 8) | b).toString(16).padStart(6, '0')}`;
 }
 
-function renderGreeting(d){
+function renderGreeting(d) {
   return `
     <div class="card-soft card-pad h-100">
       <div class="greet-date">${d.date_label}</div>
       <div class="greet-title">${d.greeting} 👋</div>
       <div class="text-muted small mb-2">Here's what's happening with your store today.</div>
-      ${d.stats.slice(0,3).map(s => `
+      ${d.stats.slice(0, 3).map(s => `
         <div class="stat-row">
           <div class="stat-ic"><i data-lucide="${s.icon}"></i></div>
           <div class="flex-1"><span class="stat-val">${s.value}</span> <span class="stat-lbl">${s.label}</span></div>
@@ -85,7 +89,7 @@ function renderGreeting(d){
         <a href="?page=orders" class="small text-primary text-decoration-none fw-semibold">All orders →</a>
       </div>
       <div class="orders-list mt-2">
-        ${d.orders.map(o => `
+        ${d.orders.slice(0, 3).map(o => `
           <div class="order-row" data-searchable>
             <div class="order-thumb d-grid" style="place-items:center;font-size:20px">${o.thumb}</div>
             <div class="flex-1 min-w-0"><p class="order-name text-truncate">${o.name}</p><div class="order-price">$${o.price.toLocaleString()}</div></div>
@@ -97,7 +101,7 @@ function renderGreeting(d){
   `;
 }
 
-function renderStatCard(title, sub, s, canvasId, kind){
+function renderStatCard(title, sub, s, canvasId, kind) {
   return `
     <div class="card-soft card-pad stat-card">
       ${sectionHead(title, sub)}
@@ -112,18 +116,24 @@ function renderStatCard(title, sub, s, canvasId, kind){
   `;
 }
 
-function renderPromo(){
+function renderPromo() {
   return `
-    <div class="promo h-100">
-      <div class="rocket">🚀</div>
-      <h3>Grow your store confidently.</h3>
-      <p>Access advanced tools and proven strategies to grow your business faster and smarter.</p>
-      <button class="btn-upgrade" onclick="alert('Upgrade flow (demo)')">Upgrade Now →</button>
+    <div class="promo-horizontal">
+      <div class="promo-left">
+        <span class="promo-badge-minimal">Go Pro</span>
+        <div class="promo-text-wrap">
+          <h4 class="promo-title-minimal">Unlock the full power of Adeel Admin</h4>
+          <p class="promo-desc-minimal">Access advanced campaign builders, predictive analytics, automated marketing tools, and deep user insights.</p>
+        </div>
+      </div>
+      <div class="promo-right">
+        <button class="promo-btn-horizontal" onclick="alert('Upgrade flow (demo)')">Upgrade Now →</button>
+      </div>
     </div>
   `;
 }
 
-function renderRevenue(r){
+function renderRevenue(r) {
   return `
     <div class="card-soft card-pad">
       <div class="section-head">
@@ -146,7 +156,7 @@ function renderRevenue(r){
   `;
 }
 
-function renderProducts(products){
+function renderProducts(products) {
   const shown = products.slice(0, 7);
   return `
     <div class="card-soft card-pad" data-search-scope>
@@ -190,19 +200,19 @@ function renderProducts(products){
   `;
 }
 
-function avatarStack(n){
-  const colors = ['#f59e0b','#4f46e5','#16a34a','#a855f7','#ef4444','#0ea5e9'];
-  const shown = Math.min(n,4);
+function avatarStack(n) {
+  const colors = ['#f59e0b', '#4f46e5', '#16a34a', '#a855f7', '#ef4444', '#0ea5e9'];
+  const shown = Math.min(n, 4);
   let html = '<div class="avatar-stack">';
-  for (let i=0;i<shown;i++) html += `<span class="a" style="background:${colors[i%colors.length]}"></span>`;
-  if (n>shown) html += `<span class="a more">+${n-shown}</span>`;
+  for (let i = 0; i < shown; i++) html += `<span class="a" style="background:${colors[i % colors.length]}"></span>`;
+  if (n > shown) html += `<span class="a more">+${n - shown}</span>`;
   return html + '</div>';
 }
 
-function renderMarketShare(ms){
+function renderMarketShare(ms) {
   return `
     <div class="card-soft card-pad h-100">
-      ${sectionHead('Market Share','Amount of revenue in one month')}
+      ${sectionHead('Market Share', 'Amount of revenue in one month')}
       <div class="donut-wrap d-flex justify-content-center my-2" style="height:180px">
         <canvas id="marketChart" data-slices='${JSON.stringify(ms.slices)}'></canvas>
         <div class="donut-center"><b>${ms.total}</b><span>Total</span></div>
@@ -211,7 +221,7 @@ function renderMarketShare(ms){
         ${ms.slices.map(s => `
           <div class="market-legend">
             <div><span class="dot" style="background:${s.color}"></span>${s.label}</div>
-            <div class="d-flex align-items-center gap-2"><span class="fw-semibold">${s.value}%</span>${chip(s.delta,s.trend)}</div>
+            <div class="d-flex align-items-center gap-2"><span class="fw-semibold">${s.value}%</span>${chip(s.delta, s.trend)}</div>
           </div>
         `).join('')}
       </div>
@@ -219,23 +229,23 @@ function renderMarketShare(ms){
   `;
 }
 
-function renderClients(clients){
+function renderClients(clients) {
   return `
     <div class="card-soft card-pad">
-      ${sectionHead('Most clients','Our client numbers based on their primary location')}
+      ${sectionHead('Most clients', 'Our client numbers based on their primary location')}
       <div id="worldMap" aria-label="World map of clients"></div>
-      <div class="mt-3" style="height:200px"><canvas id="clientsBar" data-clients='${JSON.stringify(clients.slice(0,10))}'></canvas></div>
+      <div class="mt-3 clients-chart-wrap" style="height:200px"><canvas id="clientsBar" data-clients='${JSON.stringify(clients)}'></canvas></div>
     </div>
   `;
 }
 
-function renderStorage(items){
-  const total = items.reduce((s,i)=>s+i.value,0);
+function renderStorage(items) {
+  const total = items.reduce((s, i) => s + i.value, 0);
   return `
     <div class="card-soft card-pad">
-      ${sectionHead('Storage Usage','Product categories occupying warehouse space')}
+      ${sectionHead('Storage Usage', 'Product categories occupying warehouse space')}
       <div class="storage-bar">
-        ${items.map(i => `<span style="width:${(i.value/total*100).toFixed(1)}%;background:${i.color}"></span>`).join('')}
+        ${items.map(i => `<span style="width:${(i.value / total * 100).toFixed(1)}%;background:${i.color}"></span>`).join('')}
       </div>
       <div class="d-flex flex-wrap gap-3 mt-3 small">
         ${items.map(i => `<div><span class="dot d-inline-block me-1" style="width:8px;height:8px;border-radius:50%;background:${i.color}"></span>${i.label} <span class="text-muted">(${i.value}%)</span></div>`).join('')}
@@ -244,7 +254,7 @@ function renderStorage(items){
   `;
 }
 
-function renderActivities(list){
+function renderActivities(list) {
   return `
     <div class="card-soft card-pad">
       <div class="section-head">
@@ -263,79 +273,82 @@ function renderActivities(list){
 }
 
 // ==== JS wiring ====
-export function wireDashboard(d){
+export function wireDashboard(d) {
   const refs = {};
   const gridColor = getComputedStyle(document.documentElement).getPropertyValue('--line-2') || '#f1f5f9';
 
-  // KPI sparklines
-  d.kpi_cards.forEach((k,i) => {
-    const c = document.getElementById('kpi-'+i); if (!c) return;
-    const spark = JSON.parse(c.dataset.spark);
-    const color = c.dataset.color;
-    new Chart(c, {
-      type:'line',
-      data:{ labels:spark.map((_,x)=>x), datasets:[{ data:spark, borderColor:color,
-        backgroundColor:hexA(color,.12), fill:true, tension:.4, borderWidth:2, pointRadius:0 }] },
-      options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false},tooltip:{enabled:false}},
-        scales:{ x:{display:false}, y:{display:false} } }
-    });
-  });
+  // KPI sparklines removed
 
   // Sparklines (earnings/visitor value)
-  ['mEarnChart','vValChart'].forEach(id => {
+  ['mEarnChart', 'vValChart'].forEach(id => {
     const c = document.getElementById(id); if (!c) return;
     const spark = JSON.parse(c.dataset.spark);
     const kind = c.dataset.kind;
     new Chart(c, {
       type: kind,
-      data:{ labels:spark.map((_,i)=>i), datasets:[{ data:spark,
-        borderColor:'#4f46e5', backgroundColor: kind==='bar' ? '#c7d2fe' : 'rgba(79,70,229,.15)',
-        fill:kind==='line', tension:.4, borderWidth:2, pointRadius:0, borderRadius:4 }] },
-      options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false},tooltip:{enabled:false}},
-        scales:{ x:{display:false}, y:{display:false} } }
+      data: {
+        labels: spark.map((_, i) => i), datasets: [{
+          data: spark,
+          borderColor: '#4f46e5', backgroundColor: kind === 'bar' ? '#c7d2fe' : 'rgba(79,70,229,.15)',
+          fill: kind === 'line', tension: .4, borderWidth: 2, pointRadius: 0, borderRadius: 4
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { enabled: false } },
+        scales: { x: { display: false }, y: { display: false } }
+      }
     });
   });
 
   // Revenue line
   const rc = document.getElementById('revenueChart');
-  if (rc){
+  if (rc) {
     const labels = JSON.parse(rc.dataset.labels);
     const t = JSON.parse(rc.dataset.this);
     const l = JSON.parse(rc.dataset.last);
     refs.revChart = new Chart(rc, {
-      type:'line',
-      data:{ labels, datasets:[
-        { label:'This year', data:t, borderColor:'#4f46e5', backgroundColor:'rgba(79,70,229,.08)', fill:true, tension:.35, borderWidth:2.5, pointRadius:0, pointHoverRadius:5, pointBackgroundColor:'#4f46e5' },
-        { label:'Last year', data:l, borderColor:'#cbd5e1', borderDash:[6,4], fill:false, tension:.35, borderWidth:2, pointRadius:0 },
-      ]},
-      options:{ responsive:true, maintainAspectRatio:false, interaction:{mode:'index',intersect:false},
-        plugins:{ legend:{ position:'top', align:'end', labels:{ boxWidth:10, boxHeight:10, usePointStyle:true } },
-          tooltip:{ callbacks:{ label:c=>` ${c.dataset.label}: $${c.parsed.y}k` } } },
-        scales:{ x:{ grid:{display:false} }, y:{ grid:{color:gridColor}, ticks:{ callback:v=>'$'+v+'k'} } }
+      type: 'line',
+      data: {
+        labels, datasets: [
+          { label: 'This year', data: t, borderColor: '#4f46e5', backgroundColor: 'rgba(79,70,229,.08)', fill: true, tension: .35, borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 5, pointBackgroundColor: '#4f46e5' },
+          { label: 'Last year', data: l, borderColor: '#cbd5e1', borderDash: [6, 4], fill: false, tension: .35, borderWidth: 2, pointRadius: 0 },
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { position: 'top', align: 'end', labels: { boxWidth: 10, boxHeight: 10, usePointStyle: true } },
+          tooltip: { callbacks: { label: c => ` ${c.dataset.label}: $${c.parsed.y}k` } }
+        },
+        scales: { x: { grid: { display: false } }, y: { grid: { color: gridColor }, ticks: { callback: v => '$' + v + 'k' } } }
       }
     });
   }
 
   // Market donut
   const mc = document.getElementById('marketChart');
-  if (mc){
+  if (mc) {
     const slices = JSON.parse(mc.dataset.slices);
     refs.marketChart = new Chart(mc, {
-      type:'doughnut',
-      data:{ labels:slices.map(s=>s.label), datasets:[{ data:slices.map(s=>s.value), backgroundColor:slices.map(s=>s.color), borderWidth:0, hoverOffset:6 }] },
-      options:{ cutout:'72%', plugins:{legend:{display:false}}, responsive:true, maintainAspectRatio:false }
+      type: 'doughnut',
+      data: { labels: slices.map(s => s.label), datasets: [{ data: slices.map(s => s.value), backgroundColor: slices.map(s => s.color), borderWidth: 0, hoverOffset: 6 }] },
+      options: { cutout: '72%', plugins: { legend: { display: false } }, responsive: true, maintainAspectRatio: false }
     });
   }
 
   // Clients bar
   const cb = document.getElementById('clientsBar');
-  if (cb){
-    const clients = JSON.parse(cb.dataset.clients);
+  if (cb) {
+    const allClients = JSON.parse(cb.dataset.clients);
+    const sliceCount = window.innerWidth < 576 ? 5 : 10;
+    const clients = allClients.slice(0, sliceCount);
     refs.clientsChart = new Chart(cb, {
-      type:'bar',
-      data:{ labels:clients.map(c=>c.country), datasets:[{ data:clients.map(c=>c.count/1000), backgroundColor:'#4f46e5', borderRadius:6, barThickness:18, hoverBackgroundColor:'#4338ca' }] },
-      options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}},
-        scales:{ x:{grid:{display:false},ticks:{maxRotation:45,minRotation:45,font:{size:10}}}, y:{ grid:{color:gridColor}, ticks:{ callback:v=>v+'K'}}} }
+      type: 'bar',
+      data: { labels: clients.map(c => c.country), datasets: [{ data: clients.map(c => c.count / 1000), backgroundColor: '#4f46e5', borderRadius: 6, barThickness: 18, hoverBackgroundColor: '#4338ca' }] },
+      options: {
+        responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+        scales: { x: { grid: { display: false }, ticks: { maxRotation: 45, minRotation: 45, font: { size: 10 } } }, y: { grid: { color: gridColor }, ticks: { callback: v => v + 'K' } } }
+      }
     });
   }
 
@@ -344,7 +357,7 @@ export function wireDashboard(d){
 
   // Product search
   const ps = document.getElementById('productSearch');
-  if (ps){
+  if (ps) {
     ps.addEventListener('input', () => {
       const q = ps.value.toLowerCase();
       document.querySelectorAll('#productsBody tr').forEach(r => {
@@ -355,7 +368,7 @@ export function wireDashboard(d){
   return refs;
 }
 
-function hexA(hex,a){
-  const n=parseInt(hex.slice(1),16);
-  return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`;
+function hexA(hex, a) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`;
 }
