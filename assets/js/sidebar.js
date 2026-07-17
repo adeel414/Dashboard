@@ -28,11 +28,6 @@ export function renderSidebar(nav, currentPage = 'dashboard') {
 
     <div class="sidebar-foot">
       <a href="?page=starter" class="side-link"><i data-lucide="arrow-right-left"></i><span>Migration</span></a>
-      <div class="upgrade-mini">
-        <div class="upgrade-mini-title">Go Pro</div>
-        <p>Unlock advanced analytics &amp; reports.</p>
-        <a href="?page=landing" class="btn-mini">Upgrade</a>
-      </div>
     </div>
   `;
 }
